@@ -49,6 +49,9 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+
+          Divider(),
+
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Project'),
@@ -74,6 +77,9 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+
+          Divider(),
+
           if (!isLoggedIn)
             ListTile(
               leading: const Icon(Icons.login),
