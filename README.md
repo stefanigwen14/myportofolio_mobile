@@ -1,5 +1,7 @@
 # 🌸 myportofolio_mobile by Gwen 🌸
 
+[![CI](https://github.com/stefanigwen14/myportofolio_mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/stefanigwen14/myportofolio_mobile/actions/workflows/ci.yml)
+
 Nama: Stefani Gwen Rolanda Tumbelaka
 
 NPM: 2506594263
@@ -10,10 +12,12 @@ Project **My Portofolio Mobile** merupakan project aplikasi portofolio pribadi (
 
 ## 📝 Daftar Isi
 - ⚙️ [Instruksi Setup](https://github.com/stefanigwen14/myportofolio_mobile#%EF%B8%8F-instruksi-setup)
+- 🔗 [Endpoint API](https://github.com/stefanigwen14/myportofolio_mobile#api)
 - 📲 [Penjelasan Fitur](https://github.com/stefanigwen14/myportofolio_mobile#-penjelasan-fitur)
 - ❓ [Pertanyaan Refleksi & AI Disclosure](https://github.com/stefanigwen14/myportofolio_mobile#-pertanyaan-refleksi--ai-disclosure)
      * [Tugas 7](https://github.com/stefanigwen14/myportofolio_mobile#tugas-7)
      * [Tugas 8](https://github.com/stefanigwen14/myportofolio_mobile#tugas-8)
+     * [Tugas 9](https://github.com/stefanigwen14/myportofolio_mobile#tugas-9)
 
 ## ⚙️ Instruksi Setup
 1. Lakukan instalasi [Flutter SDK (lihat panduan instalasi di sini)](https://flutter.dev/docs/get-started/install)
@@ -26,14 +30,39 @@ Project **My Portofolio Mobile** merupakan project aplikasi portofolio pribadi (
    ```
    flutter pub get
    ```
-4. Jalankan aplikasi Flutter
+4. Generate kode untuk model (menghasilkan file *.g.dart)
    ```
-   flutter run
+   dart run build_runner build --delete-conflicting-outputs
    ```
+5. Jalankan aplikasi Flutter
+   - server lokal:
+   ```
+   flutter run --dart-define=API_BASE_URL=[http://10.0.2.2:8000](http://10.0.2.2:8000)
+   ```
+   - server production (PWS):
+   ```
+   flutter run --dart-define=API_BASE_URL=https://stefani-gwen-myportofolio.pws.cs.ui.ac.id
+   ```
+6. Build release APK (file .apk) atau bisa dengan mengunduhnya langsung dari bagian Artifacts pada tab Actions di repository ini
+   ```
+   flutter build apk --release --dart-define=API_BASE_URL=https://stefani-gwen-myportofolio.pws.cs.ui.ac.id
+   ```
+## API
+- **Base URL API (Production/PWS): ** `https://stefani-gwen-myportofolio.pws.cs.ui.ac.id`
+- **Endpoint API:**
+  * Auth: `/api/v1/auth/token/` & `api/v1/auth/logout/ `
+  * Projects: `/api/v1/projects/`
+  * Experiences: `/api/v1/experience/`
+  * Educations: `/api/v1/education/`
+  * Testimonials: `/api/v1/testimonials/`
 
 ## 📲 Penjelasan Fitur
 Bagian ini akan diperbarui seiring waktu pengembangan. Untuk sekarang, fitur yang sudah tersedia adalah:
 1. **Main Menu** - menu utama yang berisi informasi profil singkat mengenai saya serta tombol navigasi ke berbagai menu, seperti Project, Experience, Education, dan Testimonial.
+2. **Experience** - berisi riwayat pengalaman kepanitiaan, organisasi, dsb. Fitur bersifat GET-only dalam API karena hanya bisa melakukan CRUD melalui terminal PWS.
+3. **Education** - berisi riwayat pendidikan. Fitur bersifat GET-only dalam API karena hanya bisa melakukan CRUD melalui terminal PWS.
+4. **Projects** - berisi project yang sudah pernah saya lakukan. Modul inilah yang saya gunakan untuk keperluan mengerjakan Tutorial. Terhubung GET & POST dengan API sehingga bisa menambahkan dari aplikasi.
+5. **Testimonials** - berisi testimonial dari orang-orang terdekat dan yang pernah bekerja sama dengan saya. Modul inilah yang saya gunakan untuk keperluan mengerjakan Tugas Individu. Terhubung GET & POST dengan API sehingga bisa menambahkan dari aplikasi.
 
 ## ❓ Pertanyaan Refleksi & AI Disclosure
 ### Tugas 7
@@ -93,3 +122,27 @@ Contoh: Pada field "Pengirim" di form testimonial saya, saya menambahkan fungsi 
 
 - **AI Disclosure**:
   Untuk tugas 8 ini, saya dibantu oleh [Claude (lihat log chat di sini)](https://claude.ai/share/f80bb015-ddd0-42b0-91b1-036b86a686ff) untuk bagian validasi input link URL gambar untuk form testimonial. Saya melakukan prompting dengan memberikan ide implementasi awal saya dan Claude memberitahu apa yang harus saya perbaiki. Claude membantu membuat RegExp untuk memastikan format link tautan gambar yang diupload harus valid. Response Claude masih memberikan terlalu banyak opsi dan response awal terlalu "general" untuk implementasi yang ingin saya pakai, jadi saya prompting ulang sehingga response sesuai dengan yang saya inginkan. 
+
+### Tugas 9
+
+**1. Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.**
+
+Kita menggunakan json_serializable untuk alasan type safety pada compile-time dengan otomatisasi konvensi penamaan dibandingkan Map<String, dynamic> mentah yang rentan terhadap typo serta pemisahan payloard request dan response. Bug yang dicegah dari pendekatan ini pada model testimonial terdapat field sent (DateTime) yang pada model Django aslinya auto_now_add=True sehingga bersifat read-only dan diisi otomatis oleh server saat objek dibuat, jika mengirim Map mentah DRF dapat menolak payload dengan 400 Bad Request jika menyertakan key sent saat POST.
+
+**2. Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?**
+
+Method build milik Flutter besifat idempotent dan dapat dipanggil berulang kali dalam satu detik sehingga jika kita memanggil function fetch dari apiClient, setiap rebuild UI akan memicu request HTTP baru ke server dan mrereset state FutureBuilder kembali ke waiting sehingga layar berkedip menampilkan CircularProgressIndicator terus-menerus. ApiClient harus melempar ApiException untuk penanganan kasus spesifik di UI sehingga lapisan UI bisa bereaksi terhadap error sesuai jenisnya.
+
+
+**3. Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?**
+
+TokenAuthentication bersift stateless (server menerbitkan token acak unik per user) sementara SessionAuthentication bersifat stateful (mengirimkan sessionid melalui HTTP cookie ke browser). Flutter/Dart tidak menyimpak cookie sesi seperti browser sehingga dengan TokenAuthentication mempermudah penyimpanan tolen di AuthState, sementara backend Django karena dijalankan di browser akan menyimpan cookie.
+
+
+**4. Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?**
+
+Job build berperan untuk menjamin kualitas kode (CI) yang menjalankan flutter pub get, pembuatan berkas hasil code generation, dart format, flutter analyze, flutter test. Job build_apk berperan untuk CD yang menghasilkan artefak apk siap instalasi (app-release.apk) menggunakan flutter build apk --release yang menyuntikkan --dart-define=API_BASE_URL yang sudah dikonfigurasi dalam GitHub variables. Berkas *.g.dart dimasukkan ke .gitignore meski CI membutuhkannya untuk menghindari merge conflict.
+
+- **AI Disclosure**:
+
+    Untuk tutorial 10 dan tugas 9 ini, saya dibantu oleh [Gemini (lihat log chat di sini)](https://share.gemini.google/GlMKHIQeQ5La) dalam banyak hal, terutama dalam membantu menggenerate kode untuk ci.yml, detail screens, penyesuaian testimonial form supaya sesuai dengan project form saya pada tutorial, proses debugging & troubleshooting, penyesuaian UI, dan masih banyak lagi. Kode yang ditulis dari AI tetap saya lakukan modifikasi sendiri ataupun melakukan iterasi prompting supaya tetap sesuai dengan apa yang saya inginkan baik secara visual ataupun fungsional. Gemini juga membantu saya memberikan gambaran konsep untuk README ini yang akan saya kembangkan sendiri.
