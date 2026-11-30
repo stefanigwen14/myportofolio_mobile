@@ -5,6 +5,7 @@ import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/testimonial.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -12,6 +13,8 @@ class ApiException implements Exception {
 
   final int statusCode;
   final String message;
+
+  String? get body => message;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
@@ -82,6 +85,38 @@ class ApiClient {
     return decoded
         .map((item) => Education.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<Testimonial>> getTestimonials() async {
+    final response = await _client.get(
+      _uri('/api/v1/testimonials/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Testimonial.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Testimonial> createTestimonial(
+    Testimonial testimonial, {
+    required String token,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/api/v1/testimonials/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(testimonial.toJson()),
+    );
+    
+    _ensureSuccess(response);
+    final Map<String, dynamic> jsonMap = jsonDecode(response.body);
+    return Testimonial.fromJson(jsonMap);
   }
 
   Future<String> obtainToken(String username, String password) async {

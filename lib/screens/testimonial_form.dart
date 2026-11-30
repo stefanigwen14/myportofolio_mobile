@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/models/testimonial.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class TestimonialFormPage extends StatefulWidget {
   const TestimonialFormPage({super.key});
@@ -17,13 +22,141 @@ class _TestimonialFormPageState extends State<TestimonialFormPage> {
   String _testimonialMessage = "";
   String _senderName = "Anonymous"; // default
   String _testimonialLink = "";
-  String _relatedExperience = "Experience";
+  String? _relatedExperience;
 
-  final List<String> _relatedExperiences = [
-    'Education',
-    'Experience',
-    'Project',
-  ]; // Placeholder sementara karena belum ada integrasi dengan DRF
+  List<String> _relatedExperiences = [];
+  bool _isLoadingOptions = true;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRelatedExperiences();
+  }
+
+  Future<void> _loadRelatedExperiences() async {
+    try {
+      final apiClient = context.read<ApiClient>();
+
+      final (projects, experiences, educations) = await (
+        apiClient.getProjects(),
+        apiClient.getExperiences(),
+        apiClient.getEducations(),
+      ).wait;
+
+      final options = <String>{
+        ...projects.map((p) => p.title),
+        ...experiences.map((e) => e.title),
+        ...educations.map((ed) => ed.institution),
+      }.toList();
+
+      if (!mounted) return;
+      setState(() {
+        _relatedExperiences = options;
+        if (options.isNotEmpty) {
+          _relatedExperience = options.first;
+        }
+        _isLoadingOptions = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingOptions = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal memuat daftar pengalaman terkait')),
+      );
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+
+    final loggedIn = await ensureLoggedIn(context);
+    if (!mounted || !loggedIn) return;
+
+    final token = context.read<AuthState>().token;
+    if (token == null || token.isEmpty) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final newTestimonial = Testimonial(
+      relatedExperience: _relatedExperience ?? '',
+      message: _testimonialMessage.trim(),
+      sender: _senderName.trim(),
+      testimonialImageUrl: _testimonialLink.trim(),
+    );
+
+    try {
+      final created = await context.read<ApiClient>().createTestimonial(
+        newTestimonial,
+        token: token,
+      );
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Testimonial berhasil ditambahkan!'),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Pengalaman Terkait: ${created.relatedExperience}'),
+                  Text('Pesan Testimonial: ${created.message}'),
+                  Text('Pengirim: ${created.sender}'),
+                  if (created.testimonialImageUrl.isNotEmpty)
+                    Text('Tautan Gambar: ${created.testimonialImageUrl}'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                child: const Text('OK'),
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _formKey.currentState!.reset();
+                  setState(() {
+                    _relatedExperience = _relatedExperiences.isNotEmpty
+                        ? _relatedExperiences.first
+                        : null;
+                    _senderName = "Anonymous";
+                  });
+                },
+              ),
+            ],
+          );
+        },
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      if (e.statusCode == 401) {
+        await context.read<AuthState>().logout();
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Harap login untuk menambah testimonial"),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Gagal menambah testimonial")),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +170,11 @@ class _TestimonialFormPageState extends State<TestimonialFormPage> {
           ),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
-        shape: Border(bottom: BorderSide(color: Color(0xFFC89595), width: 1)),
+        shape: const Border(
+          bottom: BorderSide(color: Color(0xFFC89595), width: 1),
+        ),
         elevation: 2,
-        shadowColor: Color(0xFFC89595),
+        shadowColor: const Color(0xFFC89595),
       ),
       drawer: const LeftDrawer(),
       body: Form(
@@ -51,34 +186,52 @@ class _TestimonialFormPageState extends State<TestimonialFormPage> {
               // === Related Experience ===
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: "Pengalaman Terkait",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  initialValue: _relatedExperience,
-                  items: _relatedExperiences
-                      .map(
-                        (experience) => DropdownMenuItem(
-                          value: experience,
-                          child: Text(experience),
+                child: _isLoadingOptions
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.0),
+                          child: CircularProgressIndicator(),
                         ),
                       )
-                      .toList(),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _relatedExperience = newValue!;
-                    });
-                  },
-                ),
+                    : DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: "Pengalaman Terkait",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                        ),
+                        initialValue: _relatedExperience,
+                        items: _relatedExperiences
+                            .map(
+                              (experience) => DropdownMenuItem<String>(
+                                value: experience,
+                                child: Text(
+                                  experience,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _relatedExperience = newValue;
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return "Pilih salah satu pengalaman terkait!";
+                          }
+                          return null;
+                        },
+                      ),
               ),
 
               // === Testimonial Message ===
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
+                  maxLines: 4,
                   decoration: InputDecoration(
                     hintText: "Pesan Testimonial",
                     labelText: "Pesan Testimonial",
@@ -167,48 +320,20 @@ class _TestimonialFormPageState extends State<TestimonialFormPage> {
                         Theme.of(context).colorScheme.secondary,
                       ),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text(
-                                'Testimonial berhasil ditambahkan!',
-                              ),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Pengalaman Terkait: $_relatedExperience',
-                                    ),
-                                    Text(
-                                      'Pesan Testimonial: $_testimonialMessage',
-                                    ),
-                                    Text('Pengirim: $_senderName'),
-                                    Text('Tautan Gambar: $_testimonialLink'),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            "Save",
+                            style: TextStyle(color: Colors.white),
+                          ),
                   ),
                 ),
               ),

@@ -25,11 +25,15 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      context.read<AuthState>().login(_username, _password);
+      await context.read<AuthState>().login(_username, _password);
       if (!mounted) {
         return;
       }
-      Navigator.pop(context, true);
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context, true);
+      } else {
+        Navigator.pushReplacementNamed(context, '/'); 
+      }
     } on ApiException catch (e) {
       if (!mounted) {
         return;
