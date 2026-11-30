@@ -70,7 +70,10 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Testimonial'),
             // Navigasi ke halaman tambah testimonial
-            onTap: () {
+            onTap: () async {
+              final ok = await ensureLoggedIn(context);
+              if (!context.mounted || !ok) return;
+
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (context) => TestimonialFormPage()),

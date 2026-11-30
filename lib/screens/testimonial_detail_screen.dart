@@ -10,7 +10,19 @@ class TestimonialDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Message")),
+      appBar: AppBar(
+        title: const Text(
+          'Testimonial',
+          style: TextStyle(
+            color: Color(0xFF574C45),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        shape: Border(bottom: BorderSide(color: Color(0xFFC89595), width: 1)),
+        elevation: 2,
+        shadowColor: Color(0xFFC89595),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -49,14 +61,6 @@ class TestimonialDetailScreen extends StatelessWidget {
               const SizedBox(height: 16),
             ],
 
-            Text(
-              testimonial.sender,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Divider(height: 24),
 
             Text(
               'Message',
@@ -68,7 +72,14 @@ class TestimonialDetailScreen extends StatelessWidget {
               testimonial.message,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 4),
+            Text(
+              'Sent by ${testimonial.sender} on ${testimonial.sent}',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Color(0xFF574C45),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
 
             if (testimonial.testimonialImageUrl.isNotEmpty) ...[
               const SizedBox(height: 4),

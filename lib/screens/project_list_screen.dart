@@ -32,7 +32,19 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Achievements: Projects')),
+      appBar: AppBar(
+        title: const Text(
+          'Projects',
+          style: TextStyle(
+            color: Color(0xFF574C45),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        shape: Border(bottom: BorderSide(color: Color(0xFFC89595), width: 1)),
+        elevation: 2,
+        shadowColor: Color(0xFFC89595),
+      ),
       drawer: const LeftDrawer(),
       body: FutureBuilder<List<Project>>(
         future: _projectsFuture,
@@ -92,6 +104,11 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                   margin: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 8,
+                  ),
+                  color: Theme.of(context).colorScheme.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                    side: BorderSide(color: Color(0xFF574C45), width: 1.0),
                   ),
                   child: ListTile(
                     title: Text(project.title),

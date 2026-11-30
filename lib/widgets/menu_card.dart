@@ -42,11 +42,12 @@ class ItemCard extends StatelessWidget {
             );
           }
           if (item.name == "Tambah Testimonial") {
-            Navigator.push(
+            final ok = await ensureLoggedIn(context);
+            if (!context.mounted || !ok) return;
+
+            Navigator.pushReplacement(
               context,
-              MaterialPageRoute(
-                builder: (context) => const TestimonialFormPage(),
-              ),
+              MaterialPageRoute(builder: (context) => TestimonialFormPage()),
             );
           }
           if (item.name == "Lihat Proyek") {

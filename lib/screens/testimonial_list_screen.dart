@@ -107,6 +107,11 @@ class _TestimonialListScreenState extends State<TestimonialListScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
+                  color: Theme.of(context).colorScheme.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                    side: BorderSide(color: Color(0xFF574C45), width: 1.0),
+                  ),
                   child: ListTile(
                     title: Text(testimonial.message),
                     subtitle: Text(

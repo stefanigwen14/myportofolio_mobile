@@ -53,7 +53,19 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
+      appBar: AppBar(
+        title: const Text(
+          'Login',
+          style: TextStyle(
+            color: Color(0xFF574C45),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        shape: Border(bottom: BorderSide(color: Color(0xFFC89595), width: 1)),
+        elevation: 2,
+        shadowColor: Color(0xFFC89595),
+      ),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(

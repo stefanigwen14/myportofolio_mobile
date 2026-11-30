@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/project.dart'; // Sesuaikan path import model Project Anda
+import '../models/project.dart'; 
 
 class ProjectDetailScreen extends StatelessWidget {
   final Project project;
@@ -10,13 +10,24 @@ class ProjectDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(project.title)),
+      appBar: AppBar(
+        title: Text(
+          project.title,
+          style: const TextStyle(
+            color: Color(0xFF574C45),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        shape: Border(bottom: BorderSide(color: Color(0xFFC89595), width: 1)),
+        elevation: 2,
+        shadowColor: Color(0xFFC89595),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Tampilkan gambar HANYA jika projectImageUrl tidak kosong
             if (project.projectImageUrl.isNotEmpty) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
@@ -25,7 +36,6 @@ class ProjectDetailScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 220,
                   fit: BoxFit.cover,
-                  // Menampilkan indikator loading saat gambar sedang diunduh
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;
                     return const SizedBox(
@@ -33,7 +43,6 @@ class ProjectDetailScreen extends StatelessWidget {
                       child: Center(child: CircularProgressIndicator()),
                     );
                   },
-                  // Mencegah tampilan rusak jika URL tidak valid atau gagal dimuat
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       height: 220,
@@ -52,7 +61,6 @@ class ProjectDetailScreen extends StatelessWidget {
               const SizedBox(height: 16),
             ],
 
-            // 2. Judul Proyek
             Text(
               project.title,
               style: Theme.of(context).textTheme.headlineSmall
@@ -60,17 +68,15 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
 
-            // 3. Tech Stack
             Text(
-              'Tech Stack: ${project.techStack}',
+              project.techStack,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+                color: Color(0xFF574C45),
                 fontWeight: FontWeight.w600,
               ),
             ),
             const Divider(height: 24),
 
-            // 4. Deskripsi Proyek
             Text(
               'Description',
               style: Theme.of(context).textTheme.titleMedium
@@ -83,7 +89,6 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // 5. URL Proyek (tampilkan jika tidak kosong)
             if (project.projectUrl.isNotEmpty) ...[
               Text(
                 'Project URL',
@@ -94,7 +99,7 @@ class ProjectDetailScreen extends StatelessWidget {
               SelectableText(
                 project.projectUrl,
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Color(0xFF574C45),
                   decoration: TextDecoration.underline,
                 ),
               ),
