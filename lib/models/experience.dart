@@ -27,15 +27,12 @@ class Experience {
   });
 
   factory Experience.fromJson(Map<String, dynamic> json) =>
-    _$ExperienceFromJson(json);
+      _$ExperienceFromJson(json);
 
   bool get isOngoing => endedAt == null;
 
   String get statusText {
-    final statusStr = endedAt == null
-        ? 'ONGOING'
-        : 'FINISHED';
+    final statusStr = endedAt == null ? 'ONGOING' : 'FINISHED';
     return statusStr;
   }
-  
 }

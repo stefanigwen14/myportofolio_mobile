@@ -61,7 +61,6 @@ class TestimonialDetailScreen extends StatelessWidget {
               const SizedBox(height: 16),
             ],
 
-
             Text(
               'Message',
               style: Theme.of(context).textTheme.titleMedium

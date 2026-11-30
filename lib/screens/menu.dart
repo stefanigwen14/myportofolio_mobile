@@ -130,7 +130,6 @@ class InfoCard extends StatelessWidget {
         side: BorderSide(color: Color(0xFF574C45), width: 1.0),
       ),
       child: Container(
-        
         // Menyesuaikan lebar kartu dengan proporsi layar (dibagi 3.5).
         width: MediaQuery.of(context).size.width / 3.5,
         padding: const EdgeInsets.all(16.0),

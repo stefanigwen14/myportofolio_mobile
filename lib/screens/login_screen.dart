@@ -32,7 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (Navigator.canPop(context)) {
         Navigator.pop(context, true);
       } else {
-        Navigator.pushReplacementNamed(context, '/'); 
+        Navigator.pushReplacementNamed(context, '/');
       }
     } on ApiException catch (e) {
       if (!mounted) {

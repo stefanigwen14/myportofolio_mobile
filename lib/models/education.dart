@@ -34,7 +34,9 @@ class Education {
   bool get hasLogo => institutionLogo!.trim().isNotEmpty;
 
   String get yearText {
-    final yearStr = yearGraduated == null ? '${yearStarted.year}–Now' : '${yearStarted.year}${yearGraduated!.year}';
+    final yearStr = yearGraduated == null
+        ? '${yearStarted.year}–Now'
+        : '${yearStarted.year}${yearGraduated!.year}';
     return yearStr;
   }
 }
